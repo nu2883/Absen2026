@@ -2170,34 +2170,28 @@ return { doPost: doPost, sign_: sign_, readToken_: readToken_, now_: now_, prepa
     '#dp .row{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:7px 0}#dp .row b{width:100%;font-size:12px;color:#9FD8CF;font-weight:700}' +
     '#dp .row button{background:#24403B;color:#fff}#dp .row button[aria-pressed=true]{background:#2DD4BF;color:#06312C;font-weight:800}' +
     '#dp ol{margin:6px 0 4px;padding-left:18px;font-weight:500;color:#D5E6E2;font-size:12.5px}#dp button:focus-visible,#dp a:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
+    '#dp .tg.pulse{background:#2DD4BF;color:#06312C;font-weight:800;animation:dpPulse 1.6s ease-out infinite}' +
+    '@keyframes dpPulse{0%{box-shadow:0 0 0 0 rgba(45,212,191,.75)}70%{box-shadow:0 0 0 12px rgba(45,212,191,0)}100%{box-shadow:0 0 0 0 rgba(45,212,191,0)}}' +
+    '@media (prefers-reduced-motion:reduce){#dp .tg.pulse{animation:none;box-shadow:0 0 0 3px rgba(45,212,191,.6)}}' +
     '@media (min-width:431px){#dp .in{max-width:520px}}body{padding-bottom:58px}.app{min-height:calc(100dvh - 58px)}';
   document.head.appendChild(css);
   var el = document.createElement('div'); el.id = 'dp'; el.setAttribute('role', 'region'); el.setAttribute('aria-label', 'Mode demo');
-  el.innerHTML = '<div class="in"><div class="top"><span>Demo pegawai · data contoh, tidak tersimpan</span><button class="tg" type="button" aria-expanded="false" id="dpT">Atur simulasi</button><a class="cta" href="daftarAdminAbsen2026">Daftar gratis</a></div>' +
+  el.innerHTML = '<div class="in"><div class="top"><span>Demo pegawai · data contoh, tidak tersimpan</span><button class="tg pulse" type="button" aria-expanded="false" id="dpT">Atur simulasi</button><a class="cta" href="daftarAdminAbsen2026">Daftar gratis</a></div>' +
     '<div class="pn" id="dpP"><div class="row"><b>Jam sekarang</b><button data-k="time" data-v="07:45">07.45 pagi</button><button data-k="time" data-v="12:00">12.00 siang</button><button data-k="time" data-v="17:30">17.30 sore</button></div>' +
-        '<div class="row"><b>Sinyal internet</b><button data-k="net" data-v="normal">Normal</button><button data-k="net" data-v="putus">Putus</button></div>' +
-    '<ol><li>Anda sudah masuk sebagai Rina. Tekan Absen Masuk.</li><li>Ganti posisi di bagian atas ke luar area absensi: absen ditolak. Lalu putus sinyal: absen tetap tersimpan dan terkirim saat sinyal kembali.</li><li>Geser jam ke 17.30 untuk absen pulang dan uraian lembur.</li></ol></div></div>';
-  function sync() { Array.prototype.forEach.call(el.querySelectorAll('.row button'), function (b) { b.setAttribute('aria-pressed', String(S[b.dataset.k] === b.dataset.v)); }); Array.prototype.forEach.call(top.querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', String(S.loc === b.dataset.v)); }); }
-  var top = document.createElement('div'); top.id = 'dpTop'; top.setAttribute('role', 'group'); top.setAttribute('aria-label', 'Posisi HP simulasi');
-  top.innerHTML = '<div class="in"><span>Posisi HP:</span><button type="button" data-v="kantor">Di area absensi</button><button type="button" data-v="luar">Di luar area absensi</button></div>';
-  var css2 = document.createElement('style');
-  css2.textContent = '#dpTop{position:sticky;top:0;z-index:9;background:#10211E;color:#fff;font:600 13px/1.3 "Plus Jakarta Sans",system-ui,sans-serif}' +
-    '#dpTop .in{max-width:430px;margin:0 auto;padding:8px 14px;display:flex;align-items:center;gap:6px}#dpTop span{margin-right:2px;white-space:nowrap}' +
-    '#dpTop button{flex:1;font:inherit;border:0;border-radius:9px;min-height:36px;padding:0 8px;background:#24403B;color:#fff;cursor:pointer}' +
-    '#dpTop button[aria-pressed=true]{background:#2DD4BF;color:#06312C;font-weight:800}#dpTop button:focus-visible{outline:3px solid #fff;outline-offset:2px}' +
-    '.toast{top:64px!important}@media (max-width:380px){#dpTop span{display:none}}';
-  document.head.appendChild(css2);
-  function setLoc(v) { S.loc = v; sync(); var app = document.getElementById('app').__vue__; if (app && app.refreshLoc) app.refreshLoc(); }
-  top.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('button'); if (b) setLoc(b.dataset.v); });
+        '<div class="row"><b>Posisi HP Anda</b><button data-k="loc" data-v="kantor">Di area absensi</button><button data-k="loc" data-v="luar">Di luar area absensi</button></div>' +
+    '<div class="row"><b>Sinyal internet</b><button data-k="net" data-v="normal">Normal</button><button data-k="net" data-v="putus">Putus</button></div>' +
+    '<ol><li>Anda sudah masuk sebagai Rina. Tekan Absen Masuk.</li><li>Pilih posisi di luar area absensi: absen ditolak. Lalu putus sinyal: absen tetap tersimpan dan terkirim saat sinyal kembali.</li><li>Geser jam ke 17.30 untuk absen pulang dan uraian lembur.</li></ol></div></div>';
+  function sync() { Array.prototype.forEach.call(el.querySelectorAll('.row button'), function (b) { b.setAttribute('aria-pressed', String(S[b.dataset.k] === b.dataset.v)); }) }
   function pad() { document.body.style.paddingBottom = el.offsetHeight + 'px'; }
   window.addEventListener('resize', pad);
   function mount() {
-    document.body.insertBefore(top, document.body.firstChild); document.body.appendChild(el); sync(); pad();
-    el.querySelector('#dpT').addEventListener('click', function () { var o = el.classList.toggle('open'); this.setAttribute('aria-expanded', String(o)); this.textContent = o ? 'Tutup' : 'Atur simulasi'; pad(); });
+    document.body.appendChild(el); sync(); pad();
+    el.querySelector('#dpT').addEventListener('click', function () { this.classList.remove('pulse'); var o = el.classList.toggle('open'); this.setAttribute('aria-expanded', String(o)); this.textContent = o ? 'Tutup' : 'Atur simulasi'; pad(); });
     el.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('.row button'); if (!b) return;
       var k = b.dataset.k, v = b.dataset.v; S[k] = v; sync();
       if (k === 'time') window.__demoSetTime(v);
+      if (k === 'loc') { var ap = document.getElementById('app').__vue__; if (ap && ap.refreshLoc) ap.refreshLoc(); }
       if (k === 'net') { var was = online; online = v === 'normal'; window.dispatchEvent(new Event(online ? 'online' : 'offline')); if (online && !was) setTimeout(function () { var a = document.getElementById('app').__vue__; if (a && a.flush) a.flush(true); }, 1200); }
     });
   }
