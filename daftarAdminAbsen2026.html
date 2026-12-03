@@ -17,7 +17,7 @@
 * { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; }
 body { margin: 0; background: var(--bg); color: var(--ink); font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-size: 16px; line-height: 1.5; }
-.wrap { max-width: 560px; margin: 0 auto; padding: 28px 16px 48px; display: flex; flex-direction: column; gap: 20px; }
+.wrap { max-width: 880px; margin: 0 auto; padding: 28px 16px 48px; display: flex; flex-direction: column; gap: 20px; }
 .brand { display: flex; align-items: center; gap: 12px; }
 .mark { width: 40px; height: 40px; border-radius: 12px; background: var(--teal); color: #fff; display: flex; align-items: center; justify-content: center; }
 .brand b { font-size: 18px; font-weight: 800; letter-spacing: -0.01em; }
@@ -62,8 +62,25 @@ label { font-size: 14px; font-weight: 700; }
 .note { margin: 14px 0 0; font-size: 14px; color: var(--ink2); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .trap { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
-@media (min-width: 640px) { .wrap { padding-top: 48px; } .card { padding: 32px; } }
-@media (max-width: 480px) {
+#daftar { width: 100%; max-width: 560px; align-self: center; scroll-margin-top: 16px; }
+.hero { padding: 8px 0 0; }
+.hero-t { margin: 0 0 10px; font-size: 32px; line-height: 1.15; font-weight: 800; letter-spacing: -0.025em; }
+.hero-s { margin: 0 0 20px; max-width: 620px; font-size: 17px; color: var(--ink2); }
+.hero-cta { display: flex; flex-wrap: wrap; gap: 10px; }
+.hero-cta .btn { text-decoration: none; }
+.hero-n { margin: 10px 0 0; font-size: 13.5px; font-weight: 500; color: var(--ink2); }
+.feat { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr; gap: 12px; }
+.feat li { display: flex; gap: 14px; padding: 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+.feat .ic { flex: none; width: 40px; height: 40px; border-radius: 12px; background: var(--teal-bg); color: var(--teal-ink); display: flex; align-items: center; justify-content: center; }
+.feat h3 { margin: 0 0 2px; font-size: 16px; line-height: 1.3; font-weight: 800; }
+.feat p { margin: 0; font-size: 14.5px; color: var(--ink2); }
+.steps { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: 1fr; gap: 10px; counter-reset: s; }
+.steps li { counter-increment: s; display: flex; align-items: center; gap: 12px; font-weight: 700; font-size: 15px; }
+.steps li::before { content: counter(s); flex: none; width: 30px; height: 30px; border-radius: 15px; background: var(--teal); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800; }
+.sec-t { margin: 0 0 12px; font-size: 20px; line-height: 1.3; font-weight: 800; letter-spacing: -0.01em; }
+.foot { margin: 0; text-align: center; font-size: 13.5px; color: var(--ink2); }
+@media (min-width: 640px) { .wrap { padding-top: 48px; } .card { padding: 32px; } .hero-t { font-size: 40px; } .feat { grid-template-columns: 1fr 1fr; } .steps { grid-template-columns: repeat(3, 1fr); } }
+@media (max-width: 580px) {
   .done-actions { flex-direction: column; align-items: stretch; }
   .done-actions .btn { width: 100%; }
 }
@@ -81,9 +98,30 @@ label { font-size: 14px; font-weight: 700; }
     <b>Absensi</b>
   </div>
 
+
+  <header class="hero">
+    <div class="hero-t" role="heading" aria-level="2">Absensi online gratis untuk kantor Anda</div>
+    <p class="hero-s">Pegawai absen dari HP dengan foto, lokasi, dan jam yang tercatat. Admin tinggal merekap. Datanya tersimpan di Google Sheets dan Drive milik kantor Anda sendiri.</p>
+    <div class="hero-cta">
+      <a class="btn btn-primary" href="demoAdminAbsen2026">Coba demo admin</a>
+      <a class="btn btn-secondary" href="#daftar">Daftar sekarang</a>
+    </div>
+    <p class="hero-n">Demo memakai data contoh. Tanpa daftar, tanpa login.</p>
+  </header>
+
+  <section aria-labelledby="featT">
+    <h2 id="featT" class="sec-t" style="margin-top:0;padding-top:0;border:0">Fitur unggulan</h2>
+    <ul class="feat"><li><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><div><h3>Selfie berstempel lokasi dan jam</h3><p>Foto absen otomatis dicap lokasi, tanggal, dan jam. Tersimpan di Drive kantor Anda.</p></div></li><li><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 10-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/></svg></span><div><h3>Radius kantor, bisa banyak lokasi</h3><p>Absen hanya di dalam radius kantor. Tambah lokasi lain seperti gudang atau kantor cabang.</p></div></li><li><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16v12H4z"/><path d="M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M4 12h16"/></svg></span><div><h3>Surat Tugas untuk dinas luar</h3><p>Pegawai yang bertugas di luar tetap bisa absen selama Surat Tugasnya berlaku.</p></div></li><li><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5a10 10 0 0114 0M8.5 16a5 5 0 017 0"/><circle cx="12" cy="19" r="1"/></svg></span><div><h3>Aman saat sinyal buruk</h3><p>Absen disimpan di HP dan terkirim otomatis saat tersambung. Foto menyusul. Pegawai tidak dirugikan.</p></div></li><li><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></svg></span><div><h3>Lembur sesuai perintah</h3><p>Admin mencatat perintah lembur, pegawai mengisi uraian pekerjaan. Di hari libur pegawai bisa absen di mana saja dan dihitung lembur sesuai perintah.</p></div></li><li><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M14 3v5h5M9 13h7M9 17h7"/></svg></span><div><h3>Laporan siap pakai</h3><p>Rekap kehadiran dan lembur per pegawai, keterlambatan, dan dinas luar. Cetak PDF atau unduh CSV.</p></div></li><li><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2z"/><path d="M9 4v14M15 6v14"/></svg></span><div><h3>Posisi pegawai di peta</h3><p>Pegawai melapor posisi lewat tombol, lalu muncul di peta admin. Tidak dilacak otomatis.</p></div></li><li><span class="ic" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span><div><h3>Data milik kantor Anda</h3><p>Tersimpan di Google Sheets dan Drive akun Anda sendiri. Bisa menunjuk admin tambahan; admin asli tidak bisa dicabut.</p></div></li></ul>
+  </section>
+
+  <section aria-labelledby="stepT">
+    <h2 id="stepT" class="sec-t" style="margin-top:0;padding-top:0;border:0">Mulai dalam tiga langkah</h2>
+    <ol class="steps"><li>Daftarkan kantor dan dapatkan ID_APP</li><li>Isi data pegawai dan atur jam kerja</li><li>Bagikan ID_APP, pegawai langsung absen</li></ol>
+  </section>
+
   <div id="demo" class="demo" v-if="demo">Mode contoh: API_URL belum diisi, jadi tidak ada data yang dikirim ke mana pun.</div>
 
-  <section class="card" aria-label="Pendaftaran admin">
+  <section id="daftar" class="card" aria-label="Pendaftaran admin">
     <div id="alert" class="alert" role="alert" v-show="alertMsg">{{ alertMsg }}</div>
 
     <!-- FORM PENDAFTARAN -->
@@ -173,6 +211,7 @@ label { font-size: 14px; font-weight: 700; }
     <span class="sr" role="status" aria-live="polite">{{ liveMsg }}</span>
   </section>
 
+<p class="foot">Gratis untuk dipakai. Untuk pemakaian besar dan berkelanjutan, nantinya tersedia paket berbayar.</p>
 </main>
 </div>
 
@@ -183,7 +222,7 @@ label { font-size: 14px; font-weight: 700; }
 // ============================================================
 // KONFIGURASI: tempel URL web app masterAbsen (hasil Deploy > Web app)
 // ============================================================
-const API_URL = 'https://script.google.com/macros/s/AKfycbxdv5vVFcDJHmAWS2el5px-TC3sGQ2qrHkCkJqKvz1ERHzQHLQzdpOtGnMcGwFskLpmmw/exec';
+const API_URL = 'GANTI_DENGAN_URL_WEB_APP_MASTERABSEN';
 
 const DEMO = !/^https:\/\/script\.google(usercontent)?\.com\//.test(API_URL);
 const FIELDS = ['nama_kantor', 'admin_nama', 'admin_email', 'password', 'spreadsheet', 'drive_folder'];
@@ -282,7 +321,7 @@ new Vue({
 
   mounted() {
     this.loadInfo();
-    this.$refs.nama_kantor.focus();
+    // tidak memfokuskan isian saat dibuka, supaya bagian fitur di atas terlihat lebih dulu
   },
 
   methods: {
