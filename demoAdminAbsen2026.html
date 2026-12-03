@@ -117,6 +117,7 @@ tbody tr:hover td{background:#FAFCFB}
 .leaflet-container{font-family:inherit}
 .leaflet-tooltip.pl{font-weight:700;font-size:12px;padding:2px 6px;border-radius:6px;border:1px solid #0B5B54;color:#0B5B54}
 .leaflet-tooltip.pl::before{display:none}
+.pn{width:28px;height:28px;border-radius:14px;background:#0D9488;color:#fff;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);font:800 13px/24px 'Plus Jakarta Sans',system-ui,sans-serif;text-align:center}
 @media (max-width:640px){#peta{height:340px}}
 .tag.me{background:var(--brand-l);color:var(--brand-d)}
 /* modal */
@@ -484,8 +485,9 @@ figure.ph figcaption span{color:var(--mute);font-variant-numeric:tabular-nums}
       <div v-if="posisi && posisi.riwayat.length && (posPeg || posisi.riwayat.length > posisi.terakhir.length)" class="card" id="posRiwayat">
         <div class="page-h" style="margin:0 0 8px"><h2 style="margin:0">{{ posPeg ? 'Riwayat laporan ' + posNama : 'Semua laporan hari ini' }}</h2><button v-if="posPeg" class="btn sec sm" type="button" @click="riwayatPos(null)">Tampilkan semua</button></div>
         <div class="tw"><table><caption class="sr">Riwayat laporan posisi</caption>
-          <thead><tr><th scope="col">Jam</th><th scope="col">Pegawai</th><th scope="col">Akurasi</th><th scope="col">Catatan</th><th scope="col"><span class="sr">Peta</span></th></tr></thead>
-          <tbody><tr v-for="(r, i) in posisi.riwayat" :key="i"><td>{{ fmt(r.jam) }}</td><td>{{ r.nama }}</td><td>±{{ r.akurasi }} m</td><td style="white-space:normal">{{ r.catatan || '–' }}</td><td><a class="link" :href="linkMaps(r)" target="_blank" rel="noopener">Google Maps</a></td></tr></tbody></table></div>
+          <thead><tr><th scope="col" v-if="posPeg">No</th><th scope="col">Jam</th><th scope="col">Pegawai</th><th scope="col">Lokasi</th><th scope="col">Akurasi</th><th scope="col">Catatan</th><th scope="col"><span class="sr">Peta</span></th></tr></thead>
+          <tbody><tr v-for="(r, i) in riwayatUrut" :key="i"><td v-if="posPeg"><b>{{ i + 1 }}</b></td><td>{{ fmt(r.jam) }}</td><td>{{ r.nama }}</td><td style="white-space:normal;min-width:140px">{{ r.lokasi_nama || r.alamat || '–' }}</td><td>±{{ r.akurasi }} m</td><td style="white-space:normal">{{ r.catatan || '–' }}</td><td><a class="link" :href="linkMaps(r)" target="_blank" rel="noopener">Google Maps</a></td></tr></tbody></table></div>
+        <p v-if="posPeg" class="hint" style="margin:8px 0 0">Nomor di tabel sama dengan nomor penanda di peta, berurutan dari laporan pertama hari itu.</p>
       </div>
     </section>
 
@@ -2428,7 +2430,7 @@ return { doPost: doPost, sign_: sign_, readToken_: readToken_, now_: now_, prepa
     });
 
     // Lapor posisi hari ini (hanya yang sudah lewat dari jam sekarang)
-    [['P004', '08:55', SDA, 'SDA', 'Tiba di lokasi pemeriksaan'], ['P004', '10:05', SDA, 'SDA', 'Pemeriksaan unit kedua'], ['P006', '09:10', GDG, 'GDG', 'Penataan arsip'], ['P005', '09:40', OFC, 'OFC', 'Mengantar surat ke ruang sebelah'], ['P001', '10:12', OFC, 'OFC', '']].forEach(function (x, i) {
+    [['P004', '08:55', SDA, 'SDA', 'Tiba di lokasi pemeriksaan'], ['P004', '09:30', { lat: SDA.lat - 0.0042, lng: SDA.lng + 0.0031 }, 'SDA', 'Pemeriksaan unit pertama'], ['P004', '10:05', { lat: SDA.lat - 0.0085, lng: SDA.lng + 0.0068 }, 'SDA', 'Pemeriksaan unit kedua'], ['P006', '09:10', GDG, 'GDG', 'Penataan arsip'], ['P005', '09:40', OFC, 'OFC', 'Mengantar surat ke ruang sebelah'], ['P001', '10:12', OFC, 'OFC', '']].forEach(function (x, i) {
       if (mins(x[1]) > nowMin) return;
       put('posisi', { posisi_id: 'PS-' + hex(8), pegawai_id: x[0], tanggal: today, jam: x[1], lat: x[2].lat, lng: x[2].lng, akurasi: 10 + i, catatan: x[4], created_at: iso(today, x[1]), lokasi_nama: x[3] === 'GDG' ? 'Gudang Arsip' : x[3] === 'OFC' ? 'Kantor Contoh' : '', alamat: ALAMAT[x[3]] });
     });
@@ -2526,6 +2528,8 @@ new Vue({
     };
   },
   computed: {
+    // satu pegawai: urut dari laporan pertama ke terakhir (nomor sama dengan penanda di peta); semua pegawai: terbaru di atas
+    riwayatUrut() { const r = (this.posisi && this.posisi.riwayat) || []; return this.posPeg ? r.slice().reverse() : r; },
     persen() { const r = this.dash && this.dash.ringkas; return r && r.pegawai_aktif ? Math.round(r.hadir / r.pegawai_aktif * 100) : 0; },
     aktifList() { return this.pegawai.filter((p) => p.status === 'AKTIF'); },
     lokasiAktif() { return this.lokasi.filter((l) => l.status === 'AKTIF'); },
@@ -2919,6 +2923,7 @@ new Vue({
     },
 
     // --- posisi pegawai (peta)
+    // (riwayatUrut ada di bagian computed)
     initMap() {
       if (this.map) { this.map.invalidateSize(); return; }
       if (!window.L) { this.posErr = 'Peta tidak bisa dimuat (pustaka peta diblokir). Daftar posisi di bawah tetap tersedia.'; return; }
@@ -2937,17 +2942,29 @@ new Vue({
     popupEl(r) {
       const d = document.createElement('div'), b = document.createElement('b'); b.textContent = r.nama; d.appendChild(b);
       const add = (t) => { d.appendChild(document.createElement('br')); d.appendChild(document.createTextNode(t)); };
-      add('Lapor pukul ' + this.fmt(r.jam) + ' · akurasi ±' + r.akurasi + ' m'); if (r.catatan) add(r.catatan);
+      add('Lapor pukul ' + this.fmt(r.jam) + ' · akurasi ±' + r.akurasi + ' m'); if (r.lokasi_nama) add('Di ' + r.lokasi_nama); else if (r.alamat) add(r.alamat); if (r.catatan) add(r.catatan);
       return d;
     },
     drawMap(fit) {
       if (!this.map || !this.posisi) return;
       this.map.invalidateSize(); this.layer.clearLayers(); this.markers = {};
       const pts = [], p = this.posisi, label = p.terakhir.length <= 25;
+      const jejak = this.posPeg ? p.riwayat.slice().reverse() : null;   // satu pegawai: gambar jejak laporan 1, 2, 3 ...
       if (p.kantor) {
         L.circle([p.kantor.lat, p.kantor.lng], { radius: p.kantor.radius, color: '#475569', weight: 2, dashArray: '6 6', fillOpacity: 0.05, interactive: false }).addTo(this.layer);
         L.circleMarker([p.kantor.lat, p.kantor.lng], { radius: 5, color: '#475569', fillColor: '#475569', fillOpacity: 1 }).bindTooltip('Kantor', { direction: 'top' }).addTo(this.layer);
         pts.push([p.kantor.lat, p.kantor.lng]);
+      }
+      if (jejak && jejak.length) {
+        const line = jejak.map((r) => [r.lat, r.lng]);
+        if (line.length > 1) L.polyline(line, { color: '#0B5B54', weight: 3, opacity: 0.7, dashArray: '8 6', interactive: false }).addTo(this.layer);
+        jejak.forEach((r, i) => {
+          const ic = L.divIcon({ className: '', html: '<div class="pn">' + (i + 1) + '</div>', iconSize: [28, 28], iconAnchor: [14, 14] });
+          L.marker([r.lat, r.lng], { icon: ic, keyboard: false }).bindPopup(this.popupEl(r)).bindTooltip(this.fmt(r.jam), { permanent: true, direction: 'right', offset: [12, 0], className: 'pl' }).addTo(this.layer);
+          pts.push([r.lat, r.lng]);
+        });
+        if (fit && pts.length) this.map.fitBounds(pts, { padding: [50, 50], maxZoom: 17 });
+        return;
       }
       p.terakhir.forEach((r) => {
         if (r.akurasi > 0 && r.akurasi <= 1000) L.circle([r.lat, r.lng], { radius: r.akurasi, color: '#0D9488', weight: 1, fillOpacity: 0.08, interactive: false }).addTo(this.layer);
@@ -2962,7 +2979,11 @@ new Vue({
       const m = this.markers[r.pegawai_id]; this.map.setView([r.lat, r.lng], 17); if (m) m.openPopup();
       this.$refs.peta.scrollIntoView({ behavior: 'smooth', block: 'center' });
     },
-    riwayatPos(r) { this.posPeg = r ? r.pegawai_id : ''; this.posNama = r ? r.nama : ''; this.loadPosisi(); },
+    async riwayatPos(r) {
+      this.posPeg = r ? r.pegawai_id : ''; this.posNama = r ? r.nama : '';
+      await this.loadPosisi();
+      if (r && this.$refs.peta) this.$refs.peta.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    },
     linkMaps(r) { return 'https://www.google.com/maps?q=' + r.lat + ',' + r.lng; },
 
     // --- kelola admin (data admin ada di masterAbsen)
