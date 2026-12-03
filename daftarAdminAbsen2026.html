@@ -59,6 +59,11 @@ label { font-size: 14px; font-weight: 700; }
 .idbox { margin: 4px 0 14px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); text-align: center; }
 .idbox small { display: block; font-size: 13px; font-weight: 600; color: var(--ink2); }
 .idbox output { display: block; margin: 4px 0 0; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 32px; font-weight: 800; letter-spacing: 0.04em; overflow-wrap: anywhere; }
+.trust { margin: 14px 0 4px; padding: 14px 16px; background: var(--teal-bg); border: 1px solid var(--line); border-radius: 14px; }
+.trust-t { margin: 0 0 6px; font-size: 15px; font-weight: 800; color: var(--teal-ink); }
+.trust-p { margin: 0 0 8px; font-size: 14px; color: var(--ink); }
+.trust-l { margin: 0; padding-left: 18px; font-size: 14px; color: var(--ink); }
+.trust-l li { margin: 3px 0; }
 .note { margin: 14px 0 0; font-size: 14px; color: var(--ink2); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .trap { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
@@ -161,12 +166,23 @@ label { font-size: 14px; font-weight: 700; }
       </div>
 
       <h2>Spreadsheet dan folder Drive Anda</h2>
-      <p class="lead tight">Data absensi tersimpan di Google milik Anda. Bagikan Spreadsheet dan folder Drive sebagai <b>Editor</b> ke email ini, lalu tempel tautannya di bawah.</p>
+      <p class="lead tight">Data absensi tersimpan di Google milik Anda. Bagikan Spreadsheet dan folder Drive sebagai <b>Editor</b> ke email di bawah ini, lalu tempel tautannya. Email itu adalah <b>engine absensi</b> yang menjalankan sistem.</p>
       <div class="emailbox">
         <code id="engineEmail">{{ engineText }}</code>
         <button type="button" class="btn btn-secondary" id="copyEmail" :disabled="!engineEmail" @click="copyEmail">{{ copied.email ? 'Tersalin' : 'Salin' }}</button>
       </div>
       <button type="button" class="linkbtn" id="reloadInfo" v-if="engineState === 'error'" @click="reloadInfo">Muat ulang email</button>
+
+      <div class="trust" id="trust">
+        <p class="trust-t">Mengapa harus dibagikan ke email ini?</p>
+        <p class="trust-p">Email ini bukan orang, dan tidak ada yang membaca isinya. Ia adalah akun mesin (engine) yang menjalankan absensi: mencatat absen pegawai ke Spreadsheet Anda, menyimpan foto ke folder Drive Anda, dan menyusun laporan. Tanpa akses Editor, mesin tidak bisa menulis ke sana dan absensi tidak bisa berjalan.</p>
+        <ul class="trust-l">
+          <li>Akses hanya untuk <b>satu Spreadsheet dan satu folder</b> yang Anda bagikan. Gmail, Drive lain, dan file Anda yang lain tidak terlihat.</li>
+          <li>Kami <b>tidak meminta password</b> Google Anda.</li>
+          <li>Data tetap milik Anda. Anda bisa mencabut akses kapan saja lewat tombol Bagikan di Google; absensi berhenti, datanya tidak hilang.</li>
+          <li>Sebaiknya buat Spreadsheet dan folder baru khusus untuk absensi.</li>
+        </ul>
+      </div>
 
       <div class="stack">
         <div class="field">
@@ -259,7 +275,7 @@ async function api(payload, timeoutMs) {
 // ---------- mode contoh (tanpa server) ----------
 function demoApi(p) { return new Promise((resolve) => setTimeout(() => resolve(demoHandle(p)), 700)); }
 function demoHandle(p) {
-  if (p.action === 'info') return { ok: true, engine_email: 'engine.absensi@gmail.com', registration_open: true, version: 'contoh' };
+  if (p.action === 'info') return { ok: true, engine_email: 'starkit1225@gmail.com', registration_open: true, version: 'contoh' };
   const bad = (v) => /gagal/i.test(v || '') || !(/\/spreadsheets\/d\/[\w-]{20,}|\/folders\/[\w-]{20,}|^[\w-]{20,}$/.test(v || ''));
   const ss = bad(p.spreadsheet) ? { ok: false, message: 'Spreadsheet tidak bisa dibuka atau diedit. Pastikan sudah dibagikan sebagai Editor ke email engine.' } : { ok: true };
   const fd = bad(p.drive_folder) ? { ok: false, message: 'Folder tidak bisa dibuka atau diedit. Pastikan sudah dibagikan sebagai Editor ke email engine.' } : { ok: true };
